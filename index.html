@@ -1,0 +1,524 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectoires — banc d'essai V2</title>
+<style>
+:root{--ground:#E7E9E4;--panel:#F2F3EF;--band:#D6DAD3;--ink:#16212B;--soft:#5C6A72;
+--rule:#C3C9BF;--chalk:#FFF;--A:#D6461E;--B:#12706B;--warn:#9A5B00;--ok:#2C6E3F;}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0;
+padding:13px 18px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+h1 em{font-style:normal;font-weight:400;letter-spacing:.05em;color:var(--soft);text-transform:none;font-size:11px}
+.wrap{display:grid;grid-template-columns:268px 1fr 320px;min-height:calc(100vh - 43px)}
+@media(max-width:1150px){.wrap{grid-template-columns:1fr}}
+.col{padding:15px 17px;border-right:1px solid var(--rule);min-width:0}
+.col:last-child{border-right:none}
+.mid{background:var(--panel);display:flex;flex-direction:column;gap:9px}
+h2{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);
+margin:20px 0 7px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
+h2:first-child{margin-top:0}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
+label span{color:var(--soft)}
+input[type=number],select{width:86px;padding:3px 6px;border:1px solid var(--rule);background:#fff;
+color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:12px;text-align:right;border-radius:0}
+select{text-align:left;width:116px}
+input[type=range]{width:100%;accent-color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.hrow{display:grid;grid-template-columns:30px 1fr 52px;gap:8px;align-items:center;margin:3px 0}
+.hrow b{font-size:10px;letter-spacing:.09em}
+.hrow .v{font-family:ui-monospace,Menlo,monospace;font-size:12px;text-align:right}
+.tabs{display:flex;border:1px solid var(--rule);margin-bottom:8px}
+.tabs button{flex:1;padding:5px;border:none;background:#fff;color:var(--soft);cursor:pointer;
+font:inherit;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.tabs button[data-on="1"]{background:var(--ink);color:var(--ground)}
+.tabs.mini button{font-size:9.5px;padding:4px}
+.sw{display:inline-block;width:9px;height:9px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+th,td{padding:3px 0;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;font-family:system-ui,sans-serif}
+th{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.big{font-family:ui-monospace,Menlo,monospace;font-size:25px;line-height:1.15;letter-spacing:-.02em}
+.big small{font-size:11px;color:var(--soft);letter-spacing:.07em}
+.note{color:var(--soft);font-size:11px;margin:5px 0 0}
+.chk{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:2px 0}
+.pass{color:var(--ok)}.fail{color:var(--A);font-weight:700}
+svg{display:block;width:100%;height:auto;touch-action:none}
+.plan{background:var(--ground);border:1px solid var(--rule);flex:1;min-height:0;display:flex}
+.plan svg{margin:auto}
+.bar{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:#fff;padding:7px 10px}
+.bar button{border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;
+font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.bar button:hover{background:var(--ink);color:var(--ground)}
+.bar .scrub{flex:1;min-width:60px}
+.lead{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:nowrap;min-width:170px;text-align:right}
+button.act{width:100%;padding:7px;border:1px solid var(--ink);background:transparent;color:var(--ink);
+font:inherit;font-size:10px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;margin-top:8px}
+button.act:hover{background:var(--ink);color:var(--ground)}
+pre{background:#fff;border:1px solid var(--rule);padding:9px;font-size:11px;overflow:auto;
+font-family:ui-monospace,Menlo,monospace;margin:6px 0 0;white-space:pre-wrap}
+.legend{display:flex;gap:14px;font-size:10.5px;letter-spacing:.05em;color:var(--soft);padding:0 2px;flex-wrap:wrap}
+@media(max-width:700px){
+  input[type=number],select{font-size:16px;width:96px}
+  select{width:130px}
+  .mid{order:-1}
+  .plan{min-height:58vh}
+  .col{padding:13px 14px;border-right:none;border-bottom:1px solid var(--rule)}
+  .bar{position:sticky;bottom:0;z-index:5}
+  .lead{min-width:0;font-size:12px}
+  .hrow{grid-template-columns:30px 1fr 52px}
+  h1{font-size:11px;padding:11px 14px}
+}
+</style>
+
+<h1>Trajectoires — banc d'essai V2 <em>vitesses par zone · animation · courbe d'écart</em></h1>
+
+<div class="wrap">
+<div class="col">
+  <h2>Piste</h2>
+  <label><span>Longueur officielle</span><input type="number" id="Loff" value="200" step="1"></label>
+  <label><span>Ligne de mesure</span><input type="number" id="dm" value="0.30" step="0.05"></label>
+  <label><span>Largeur utile</span><input type="number" id="W" value="6" step="0.5"></label>
+  <label><span>Résoudre</span><select id="solve"><option value="D">la ligne droite</option><option value="R">le rayon</option></select></label>
+  <label id="lR"><span>Rayon intérieur</span><input type="number" id="R" value="12" step="0.5"></label>
+  <label id="lD" style="display:none"><span>Ligne droite</span><input type="number" id="D" value="61.36" step="0.5"></label>
+  <div id="geoOut" class="note"></div>
+
+  <h2>Secteur de virage</h2>
+  <label><span>Avant l'entrée (P)</span><input type="number" id="a" value="8" step="1"></label>
+  <label><span>Après la sortie (R)</span><input type="number" id="b" value="8" step="1"></label>
+  <label><span>Apex à, %</span><input type="number" id="apex" value="55" step="1"></label>
+  <input type="range" id="apexR" min="35" max="75" value="55">
+  <div id="secOut" class="note"></div>
+
+  <h2>Adhérence indicative</h2>
+  <label><span>Coefficient μ</span><input type="number" id="mu" value="1.10" step="0.05"></label>
+  <div id="muOut" class="note"></div>
+
+  <h2>Contrôles du noyau</h2>
+  <div id="tests"></div>
+</div>
+
+<div class="col mid">
+  <div class="legend">
+    <span><i class="sw" style="background:var(--A)"></i>Trajectoire A</span>
+    <span><i class="sw" style="background:var(--B)"></i>Trajectoire B</span>
+    <span>— — ligne de mesure</span>
+    <span>traits blancs = repères de secteur</span>
+  </div>
+  <div class="plan"><svg id="plan"></svg></div>
+  <div class="bar">
+    <button id="play">Lancer</button>
+    <input type="range" id="scrub" class="scrub" min="0" max="1000" value="0">
+    <span class="lead" id="lead">—</span>
+  </div>
+  <div>
+    <div class="tabs mini" id="chartTabs">
+      <button data-c="gap" data-on="1">Écart cumulé</button>
+      <button data-c="rad" data-on="0">Rayon</button>
+      <button data-c="spd" data-on="0">Vitesse</button>
+    </div>
+    <svg id="chart" viewBox="0 0 620 150" style="max-height:170px"></svg>
+    <p class="note" id="chartNote"></p>
+  </div>
+</div>
+
+<div class="col">
+  <div class="tabs"><button data-t="A" data-on="1">Trajectoire A</button><button data-t="B" data-on="0">Trajectoire B</button></div>
+
+  <h2>Hauteurs, m depuis le bord intérieur</h2>
+  <div id="sliders"></div>
+
+  <h2>Vitesse</h2>
+  <div class="tabs mini" id="modeTabs">
+    <button data-m="sim" data-on="1">Simulée par la piste</button>
+    <button data-m="man" data-on="0">Saisie à la main</button>
+  </div>
+  <div id="simBox">
+    <label><span>Vitesse de pointe</span><input type="number" id="vmax" value="46" step="0.5"></label>
+    <label><span>Relance, m/s²</span><input type="number" id="aacc" value="1.0" step="0.1"></label>
+    <label><span>Décélération, m/s²</span><input type="number" id="adec" value="0.9" step="0.1"></label>
+    <p class="note">La vitesse est plafonnée en chaque point par √(μgR) du rayon local, puis lissée par ce que le patineur sait relancer et perdre. Elle n'est pas saisie : <b>elle découle de la trajectoire</b>.</p>
+  </div>
+  <div id="manBox" style="display:none">
+    <label><span>Ligne droite / relance</span><input type="number" id="v0" step="0.5"></label>
+    <label><span>Entrée de virage (E)</span><input type="number" id="v1" step="0.5"></label>
+    <label><span>Apex (A)</span><input type="number" id="v2" step="0.5"></label>
+    <label><span>Sortie (S)</span><input type="number" id="v3" step="0.5"></label>
+  </div>
+  <div id="vWarn"></div>
+
+  <h2>Résultat</h2>
+  <div id="verdict"></div>
+  <table id="tbl"></table>
+
+  <h2>Détail par zone (un virage)</h2>
+  <table id="zones"></table>
+
+  <h2>Fiche de pose des plots</h2>
+  <button class="act" id="mkplots">Générer la fiche</button>
+  <pre id="plots" style="display:none"></pre>
+</div>
+</div>
+
+<script>
+"use strict";
+const LBL=["P","E","T1","A","T2","S","R"], G=9.81;
+const st={Loff:200,dm:.30,W:6,solve:"D",R:12,D:61.36,a:8,b:8,apex:.55,mu:1.10,tab:"A",chart:"gap",
+ mode:"sim", vmax:46, aacc:1.0, adec:0.9,
+ h:{A:[3.4,3.1,2.1,1.4,1.8,2.9,3.7], B:[2.4,2.2,1.3,0.6,1.0,1.9,2.7]},
+ v:{A:[41.5,41,38.5,40],           B:[41,40,36.5,38]}};
+
+/* ---------- géométrie ---------- */
+function geom(){let R,D;
+ if(st.solve==="D"){R=st.R;D=(st.Loff-2*Math.PI*(R+st.dm))/2;}else{D=st.D;R=(st.Loff-2*D)/(2*Math.PI)-st.dm;}
+ const arc=Math.PI*R;return{R,D,arc,L:2*D+2*arc,ok:R>.5&&D>0&&st.a+st.b<D};}
+function kap(s,g){const{R,D,arc}=g;if(s<D)return 0;if(s<D+arc)return 1/R;if(s<2*D+arc)return 0;return 1/R;}
+function pos(s,n,g){const{R,D,arc}=g;
+ if(s<D)return[-D/2+s,-(R+n)];
+ if(s<D+arc){const p=-Math.PI/2+(s-D)/R;return[D/2+(R+n)*Math.cos(p),(R+n)*Math.sin(p)];}
+ if(s<2*D+arc)return[D/2-(s-D-arc),R+n];
+ const p=Math.PI/2+(s-2*D-arc)/R;return[-D/2+(R+n)*Math.cos(p),(R+n)*Math.sin(p)];}
+function nrm(s,g){const{R,D,arc}=g;
+ if(s<D)return[0,-1];
+ if(s<D+arc){const p=-Math.PI/2+(s-D)/R;return[Math.cos(p),Math.sin(p)];}
+ if(s<2*D+arc)return[0,1];
+ const p=Math.PI/2+(s-2*D-arc)/R;return[Math.cos(p),Math.sin(p)];}
+function ctrlS(g){const{D,arc}=g,k=st.apex;
+ const mk=e=>[e-st.a,e,e+arc*k*.5,e+arc*k,e+arc*(k+(1-k)/2),e+arc,e+arc+st.b];
+ return[mk(D),mk(2*D+arc)];}
+const wrap=(s,L)=>((s%L)+L)%L;
+
+/* ---------- interpolations ---------- */
+function pchip(pts,L){const m=pts.length,xs=[],ys=[];
+ xs.push(pts[m-2].s-L,pts[m-1].s-L);ys.push(pts[m-2].n,pts[m-1].n);
+ for(const p of pts){xs.push(p.s);ys.push(p.n);}
+ xs.push(pts[0].s+L,pts[1].s+L);ys.push(pts[0].n,pts[1].n);
+ const n=xs.length,h=[],dl=[];
+ for(let i=0;i<n-1;i++){h[i]=xs[i+1]-xs[i];dl[i]=(ys[i+1]-ys[i])/h[i];}
+ const d=new Array(n).fill(0);
+ for(let i=1;i<n-1;i++){if(dl[i-1]*dl[i]<=0)d[i]=0;
+  else{const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];d[i]=(w1+w2)/(w1/dl[i-1]+w2/dl[i]);}}
+ d[0]=dl[0];d[n-1]=dl[n-2];
+ return s=>{let t=wrap(s,L);if(t<xs[2])t+=L;let i=2;while(i<n-2&&xs[i+1]<t)i++;
+  const dx=xs[i+1]-xs[i],u=Math.min(1,Math.max(0,(t-xs[i])/dx));
+  const y0=ys[i],y1=ys[i+1],m0=d[i]*dx,m1=d[i+1]*dx,u2=u*u,u3=u2*u;
+  return[(2*u3-3*u2+1)*y0+(u3-2*u2+u)*m0+(-2*u3+3*u2)*y1+(u3-u2)*m1,
+   ((6*u2-6*u)*y0+(3*u2-4*u+1)*m0+(-6*u2+6*u)*y1+(3*u2-2*u)*m1)/dx,
+   ((12*u-6)*y0+(6*u-4)*m0+(-12*u+6)*y1+(6*u-2)*m1)/(dx*dx)];};}
+function plin(pts,L){pts=pts.slice().sort((a,b)=>a.s-b.s);
+ return s=>{const t=wrap(s,L);let i=pts.length-1;
+  for(let j=0;j<pts.length;j++) if(pts[j].s<=t) i=j;
+  const A=pts[i],B=pts[(i+1)%pts.length];let ds=B.s-A.s;if(ds<=0)ds+=L;
+  let u=t-A.s;if(u<0)u+=L;return A.n+(B.n-A.n)*(u/ds);};}
+function buildN(hh,g){const pts=[];
+ for(const arr of ctrlS(g)) arr.forEach((s,i)=>pts.push({s:wrap(s,g.L),n:hh[i]}));
+ pts.sort((p,q)=>p.s-q.s);return pchip(pts,g.L);}
+function vSeq(v4){return[v4[0],v4[1],(v4[1]+v4[2])/2,v4[2],(v4[2]+v4[3])/2,v4[3],v4[0]];}
+function buildV(v4,g){const pts=[],sq=vSeq(v4);
+ for(const arr of ctrlS(g)) arr.forEach((s,i)=>pts.push({s:wrap(s,g.L),n:Math.max(1,sq[i])/3.6}));
+ return plin(pts,g.L);}
+
+/* ---------- intégration ---------- */
+function simpson(f,a,b,N){if(N%2)N++;const h=(b-a)/N;let s=f(a)+f(b);
+ for(let i=1;i<N;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3;}
+function breaks(g){const B=new Set([0,g.D,g.D+g.arc,2*g.D+g.arc,g.L]);
+ for(const arr of ctrlS(g))for(const s of arr)B.add(wrap(s,g.L));
+ return[...B].sort((x,y)=>x-y);}
+function lengthOf(nf,g,from,to){
+ const bp=breaks(g).filter(x=>x>from+1e-9&&x<to-1e-9),pts=[from,...bp,to];let L=0;
+ for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if(b-a<1e-12)continue;
+  const k=kap((a+b)/2,g);
+  L+=simpson(s=>{const r=nf(s),sg=1+k*r[0];return Math.sqrt(sg*sg+r[1]*r[1]);},a,b,48);}
+ return L;}
+function curv(s,nf,g){const[n,np,npp]=nf(s),k=kap(s,g),sg=1+k*n;
+ return(sg*npp-sg*sg*k-2*k*np*np)/Math.pow(sg*sg+np*np,1.5);}
+
+const NT=2000;
+function timeTable(nf,vf,g){const ds=g.L/NT,T=new Float64Array(NT+1);let acc=0,len=0;
+ for(let i=0;i<NT;i++){const sm=g.L*(i+.5)/NT,r=nf(sm),k=kap(sm,g),sg=1+k*r[0];
+  const dl=Math.sqrt(sg*sg+r[1]*r[1])*ds;len+=dl;acc+=dl/vf(sm);T[i+1]=acc;}
+ return{T,total:acc,len};}
+function sAt(tt,t,g){const T=tt.T;if(t<=0)return 0;if(t>=tt.total)return g.L;
+ let lo=0,hi=NT;while(hi-lo>1){const m=(lo+hi)>>1;(T[m]<=t?lo=m:hi=m);}
+ const f=(t-T[lo])/(T[lo+1]-T[lo]||1);return g.L*(lo+f)/NT;}
+const tAt=(tt,s,g)=>{const x=Math.max(0,Math.min(NT,s/g.L*NT)),i=Math.floor(x);
+ return i>=NT?tt.total:tt.T[i]+(tt.T[i+1]-tt.T[i])*(x-i);};
+
+/* ---------- simulation de vitesse : limite d'adhérence + passes avant/arrière ---------- */
+const NV=1200;
+function simulate(nf,g){
+ const ds=g.L/NV, dl=new Float64Array(NV), Rr=new Float64Array(NV), v=new Float64Array(NV);
+ const vmax=st.vmax/3.6, alat=st.mu*G;
+ for(let i=0;i<NV;i++){
+  const sm=g.L*(i+.5)/NV, r=nf(sm), k=kap(sm,g), sg=1+k*r[0];
+  dl[i]=Math.sqrt(sg*sg+r[1]*r[1])*ds;
+  const c=Math.abs(curv(sm,nf,g)); Rr[i]=c>1e-5?1/c:1e5;
+  v[i]=Math.min(vmax,Math.sqrt(alat*Rr[i]));
+ }
+ const share=i=>{const a=v[i]*v[i]/Rr[i];return Math.sqrt(Math.max(0,1-Math.pow(Math.min(1,a/alat),2)));};
+ for(let p=0;p<4;p++){
+  for(let c=0;c<NV;c++){const i=c%NV,j=(c+1)%NV;
+   const cand=Math.sqrt(v[i]*v[i]+2*st.aacc*share(i)*dl[i]); if(cand<v[j])v[j]=cand;}
+  for(let c=NV;c>0;c--){const j=c%NV,i=(c-1+NV)%NV;
+   const cand=Math.sqrt(v[j]*v[j]+2*st.adec*share(j)*dl[i]); if(cand<v[i])v[i]=cand;}
+ }
+ const f=s=>{const x=wrap(s,g.L)/g.L*NV,i=Math.floor(x)%NV,j=(i+1)%NV;
+  return v[i]+(v[j]-v[i])*(x-Math.floor(x));};
+ f.vmin=Math.min(...v); f.vmax=Math.max(...v); return f;}
+
+/* ---------- analyse ---------- */
+function analyse(key,g){
+ const nf=buildN(st.h[key],g);
+ const vf=st.mode==="sim"?simulate(nf,g):buildV(st.v[key],g);
+ const L=lengthOf(nf,g,0,g.L), tt=timeTable(nf,vf,g);
+ let km=0,sm=0;
+ for(let i=0;i<1600;i++){const s=g.L*i/1600,k=Math.abs(curv(s,nf,g));if(k>km){km=k;sm=s;}}
+ const cs=ctrlS(g)[0],seg=[];
+ for(let i=0;i<6;i++) seg.push({name:LBL[i]+"→"+LBL[i+1],
+   L:lengthOf(nf,g,cs[i],cs[i+1]), t:tAt(tt,cs[i+1],g)-tAt(tt,cs[i],g)});
+ return{nf,vf,L,tt,Rmin:km>1e-9?1/km:1e4,sMin:sm,seg,
+   neutral:lengthOf(nf,g,cs[6],ctrlS(g)[1][0])};}
+
+const $=id=>document.getElementById(id), fmt=(x,n=2)=>isFinite(x)?x.toFixed(n):"—";
+const sgn=(x,n=2)=>(x>=0?"+":"")+fmt(x,n);
+let RA=null,RB=null,GG=null;
+
+/* ---------- rendu ---------- */
+function render(){
+ const g=geom();GG=g;
+ $("geoOut").innerHTML=g.ok
+  ?`Rayon <b class="m">${fmt(g.R)} m</b> · droite <b class="m">${fmt(g.D)} m</b> · corde <b class="m">${fmt(g.L)} m</b>`
+  :`<span class="fail">Géométrie impossible : vérifie les valeurs (et que P + R tiennent dans la ligne droite).</span>`;
+ if(!g.ok)return;
+ for(const k of["A","B"]) st.h[k]=st.h[k].map(v=>Math.min(st.W,Math.max(0,v)));
+ $("secOut").innerHTML=`Virage <span class="m">${fmt(g.arc,1)} m</span> · secteur <span class="m">${fmt(g.arc+st.a+st.b,1)} m</span> · neutre <span class="m">${fmt(g.D-st.a-st.b,1)} m</span>`;
+
+ const cst=v=>()=>[v,0,0];
+ const a1=lengthOf(cst(0),g,0,g.L),a2=lengthOf(cst(st.dm),g,0,g.L),a3=lengthOf(cst(1),g,0,g.L);
+ $("tests").innerHTML=[["corde = 2D+2πR",Math.abs(a1-g.L)],
+  ["ligne de mesure = L officielle",Math.abs(a2-st.Loff)],
+  ["+1 m latéral = +2π m",Math.abs(a3-a1-2*Math.PI)]]
+  .map(([n,e])=>`<div class="chk"><span>${n}</span><span class="${e<1e-6?"pass":"fail"}">${e<1e-6?"OK":"ÉCART"} ${e.toExponential(1)}</span></div>`).join("");
+
+ RA=analyse("A",g);RB=analyse("B",g);
+ $("muOut").innerHTML=`Vitesse limite sur le rayon minimal, √(μgR) :<br>
+  <span class="m" style="color:var(--A)">A ${fmt(Math.sqrt(st.mu*G*RA.Rmin)*3.6,1)} km/h</span> ·
+  <span class="m" style="color:var(--B)">B ${fmt(Math.sqrt(st.mu*G*RB.Rmin)*3.6,1)} km/h</span><br>
+  Indicatif : μ est inconnu, à calibrer sur le terrain.`;
+ if(st.mode==="sim"){
+  $("vWarn").innerHTML=`<p class="note">Vitesse simulée — A : <b class="m">${fmt(RA.vf.vmin*3.6,1)}</b> à <b class="m">${fmt(RA.vf.vmax*3.6,1)}</b> km/h · B : <b class="m">${fmt(RB.vf.vmin*3.6,1)}</b> à <b class="m">${fmt(RB.vf.vmax*3.6,1)}</b> km/h.</p>`;
+ }else{
+  const wA=st.v.A[2]>Math.sqrt(st.mu*G*RA.Rmin)*3.6, wB=st.v.B[2]>Math.sqrt(st.mu*G*RB.Rmin)*3.6;
+  $("vWarn").innerHTML=(wA||wB)?`<p class="note" style="color:var(--warn)">Vitesse d'apex au-delà de la limite d'adhérence estimée (${wA?"A":""}${wA&&wB?" et ":""}${wB?"B":""}).</p>`:"";}
+
+ drawPlan(g);drawChart(g);drawResults(g);drawZones();buildSliders();syncSpeeds();
+ $("simBox").style.display=st.mode==="sim"?"block":"none";
+ $("manBox").style.display=st.mode==="sim"?"none":"block";
+ if(!playing) frame(clock);
+}
+
+function polyN(g,nf,step){let d="";for(let s=0;s<=g.L+1e-9;s+=step){
+ const p=pos(Math.min(s,g.L-1e-9),nf(s)[0],g);d+=(d?"L":"M")+p[0].toFixed(3)+" "+(-p[1]).toFixed(3);}return d+"Z";}
+const polyC=(g,n,step)=>polyN(g,()=>[n,0,0],step);
+
+const portrait=()=>innerWidth<700;
+function drawPlan(g){
+ const M=g.R+st.W+3.4,X=g.D/2+M,Y=M,rot=portrait();
+ const vb=rot?`${-Y} ${-X} ${2*Y} ${2*X}`:`${-X} ${-Y} ${2*X} ${2*Y}`;
+ const hr=rot?1.25:.42, hh=rot?2.6:1.0, mr=rot?1.5:.78;
+ const tx=(x,y)=>rot?` transform="rotate(90 ${x} ${y})"`:"";
+ let s=`<svg id="plan" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">`
+      +`<g id="root"${rot?' transform="rotate(-90)"':''}>`;
+ s+=`<path d="${polyC(g,st.W,.5)}" fill="var(--band)"/><path d="${polyC(g,0,.5)}" fill="var(--ground)"/>`;
+ s+=`<path d="${polyC(g,0,.5)}" fill="none" stroke="var(--ink)" stroke-width=".18"/>`;
+ s+=`<path d="${polyC(g,st.W,.5)}" fill="none" stroke="var(--ink)" stroke-width=".18"/>`;
+ s+=`<path d="${polyC(g,st.dm,.5)}" fill="none" stroke="var(--soft)" stroke-width=".1" stroke-dasharray="1.4 1.2"/>`;
+ for(let d=0;d<g.L;d+=10){const p0=pos(d,0,g),p1=pos(d,.5,g);
+  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--soft)" stroke-width=".07"/>`;}
+ for(const arr of ctrlS(g)) arr.forEach((sv,i)=>{
+  const ss=wrap(sv,g.L),p0=pos(ss,0,g),p1=pos(ss,st.W,g),nn=nrm(ss,g);
+  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--chalk)" stroke-width=".45" stroke-linecap="round"/>`;
+  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--soft)" stroke-width=".07"/>`;
+  for(let m=1;m<st.W;m++){const q=pos(ss,m,g);
+   s+=`<line x1="${q[0]-nn[1]*.22}" y1="${-(q[1]+nn[0]*.22)}" x2="${q[0]+nn[1]*.22}" y2="${-(q[1]-nn[0]*.22)}" stroke="var(--soft)" stroke-width=".07"/>`;}
+  const lp=pos(ss,st.W+1.3,g);
+  s+=`<text x="${lp[0]}" y="${-lp[1]}" font-size="${rot?1.7:1.15}" text-anchor="middle" dominant-baseline="middle" fill="var(--soft)" font-family="ui-monospace,monospace"${tx(lp[0],-lp[1])}>${LBL[i]}</text>`;});
+ s+=`<path d="${polyN(g,RB.nf,.4)}" fill="none" stroke="var(--B)" stroke-width=".26"/>`;
+ s+=`<path d="${polyN(g,RA.nf,.4)}" fill="none" stroke="var(--A)" stroke-width=".26"/>`;
+ for(const[tr,col,arr]of[["B","var(--B)",st.h.B],["A","var(--A)",st.h.A]])
+  ctrlS(g).forEach(cs=>cs.forEach((sv,i)=>{const ss=wrap(sv,g.L),p=pos(ss,arr[i],g);
+   s+=`<circle class="hdl" data-tr="${tr}" data-i="${i}" data-s="${ss}" cx="${p[0]}" cy="${-p[1]}" r="${hh}" fill="transparent" style="cursor:grab"/>`;
+   s+=`<circle class="hdl" data-tr="${tr}" data-i="${i}" data-s="${ss}" cx="${p[0]}" cy="${-p[1]}" r="${hr}" fill="${col}" stroke="var(--ground)" stroke-width="${hr*0.3}" style="cursor:grab"/>`;}));
+ s+=`<circle id="mkB" r="${mr}" fill="var(--B)" stroke="#fff" stroke-width="${mr*0.28}"/>`;
+ s+=`<circle id="mkA" r="${mr}" fill="var(--A)" stroke="#fff" stroke-width="${mr*0.28}"/>`;
+ const dl=[-g.D/2,g.R+st.W+2.4];
+ s+=`<text x="${dl[0]}" y="${dl[1]}" font-size="${rot?1.6:1.1}" fill="var(--soft)" font-family="ui-monospace,monospace"${tx(dl[0],dl[1])}>sens de course →</text></g></svg>`;
+ $("plan").outerHTML=s;
+ $("plan").addEventListener("pointerdown",e=>{const t=e.target;
+  if(!t.classList.contains("hdl"))return;
+  drag={tr:t.dataset.tr,i:+t.dataset.i,s:+t.dataset.s};e.preventDefault();});
+}
+let drag=null;
+addEventListener("pointermove",e=>{if(!drag)return;const svg=$("plan"),g=GG;
+ const root=document.getElementById("root")||svg;
+ const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ const q=pt.matrixTransform(root.getScreenCTM().inverse());
+ const c=pos(drag.s,0,g),nn=nrm(drag.s,g);
+ const n=(q.x-c[0])*nn[0]+(-q.y-c[1])*nn[1];
+ st.h[drag.tr][drag.i]=Math.round(Math.min(st.W,Math.max(0,n))*10)/10;render();});
+addEventListener("pointerup",()=>drag=null);addEventListener("pointercancel",()=>drag=null);
+
+/* ---------- graphiques ---------- */
+function drawChart(g){
+ const W=620,H=150,P=34,Rr=8,cs=ctrlS(g),marks=[];
+ for(const arr of cs) arr.forEach((sv,i)=>marks.push({s:wrap(sv,g.L),l:LBL[i]}));
+ const N=240, X=i=>P+(W-P-Rr)*i/N;
+ let seriesA=[],seriesB=[],unit="",note="",zero=false;
+ if(st.chart==="gap"){
+  for(let i=0;i<=N;i++){const s=g.L*i/N;seriesA.push(tAt(RB.tt,s,g)-tAt(RA.tt,s,g));}
+  seriesB=null;unit="s";zero=true;
+  note="Écart cumulé B − A, en secondes, depuis un départ commun. Au-dessus de zéro, B est en retard.";
+ }else if(st.chart==="rad"){
+  const f=r=>{const o=[];for(let i=0;i<=N;i++){const k=Math.abs(curv(g.L*i/N,r.nf,g));o.push(k>1e-5?Math.min(1/k,60):60);}return o;};
+  seriesA=f(RA);seriesB=f(RB);unit="m";
+  note="Rayon instantané, plafonné à 60 m sur les lignes droites.";
+ }else{
+  const f=r=>{const o=[];for(let i=0;i<=N;i++)o.push(r.vf(g.L*i/N)*3.6);return o;};
+  seriesA=f(RA);seriesB=f(RB);unit="km/h";
+  note=st.mode==="sim"
+   ?"Vitesse simulée : plafond d'adhérence √(μgR) sur le rayon réel de la trajectoire, puis limites de relance et de décélération."
+   :"Profil de vitesse saisi, interpolé linéairement entre les points.";
+ }
+ const all=seriesA.concat(seriesB||[]);
+ let hi=Math.max(...all),lo=Math.min(...all);
+ if(zero){const m=Math.max(Math.abs(hi),Math.abs(lo),.05);hi=m*1.15;lo=-m*1.15;}
+ else{const pad=(hi-lo)*.12||1;hi+=pad;lo-=pad;}
+ const Y=v=>H-22-(H-34)*(v-lo)/(hi-lo);
+ const path=d=>d.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+ let s=`<rect width="${W}" height="${H}" fill="#fff" stroke="var(--rule)"/>`;
+ for(const v of [lo,(lo+hi)/2,hi]) s+=`<line x1="${P}" y1="${Y(v)}" x2="${W-Rr}" y2="${Y(v)}" stroke="var(--rule)"/>
+  <text x="4" y="${Y(v)+3}" font-size="9" fill="var(--soft)" font-family="ui-monospace,monospace">${v.toFixed(zero?2:1)}</text>`;
+ if(zero) s+=`<line x1="${P}" y1="${Y(0)}" x2="${W-Rr}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+ for(const m of marks){const x=X(N*m.s/g.L);
+  s+=`<line x1="${x}" y1="12" x2="${x}" y2="${H-22}" stroke="var(--rule)"/>
+     <text x="${x}" y="${H-8}" font-size="8" text-anchor="middle" fill="var(--soft)" font-family="ui-monospace,monospace">${m.l}</text>`;}
+ if(seriesB) s+=`<path d="${path(seriesB)}" fill="none" stroke="var(--B)" stroke-width="1.6"/>`;
+ s+=`<path d="${path(seriesA)}" fill="none" stroke="${st.chart==="gap"?"var(--ink)":"var(--A)"}" stroke-width="1.7"/>`;
+ s+=`<line id="cursor" x1="${P}" y1="12" x2="${P}" y2="${H-22}" stroke="var(--warn)" stroke-width="1.2"/>`;
+ s+=`<text x="${W-Rr}" y="10" font-size="8.5" text-anchor="end" fill="var(--soft)" font-family="ui-monospace,monospace">${unit}</text>`;
+ $("chart").innerHTML=s;$("chartNote").textContent=note;
+ $("chart").dataset.p=P;$("chart").dataset.w=W-P-Rr;
+}
+
+function robust(g){
+ if(st.mode!=="sim") return "";
+ const mu0=st.mu, out=[];
+ for(const m of [mu0-0.2,mu0,mu0+0.2]){ if(m<=0.2) continue; st.mu=m;
+  const a=timeTable(RA.nf,simulate(RA.nf,g),g).total, b=timeTable(RB.nf,simulate(RB.nf,g),g).total;
+  out.push({m,d:b-a});}
+ st.mu=mu0;
+ const flips=out.some(o=>Math.sign(o.d)!==Math.sign(out[Math.floor(out.length/2)].d));
+ const rows=out.map(o=>`μ ${fmt(o.m,2)} → ${sgn(o.d,3)} s`).join(" · ");
+ return `<p class="note" style="${flips?"color:var(--warn)":""}">
+  Robustesse : ${rows}. ${flips?"<b>Le vainqueur change selon μ — la comparaison n'est pas concluante tant que μ n'est pas mesuré.</b>":"Le classement tient sur toute la plage."}</p>`;}
+
+function drawResults(g){
+ const dL=RB.L-RA.L,dt=RB.tt.total-RA.tt.total;
+ const vNeed=RB.L/RA.tt.total*3.6, vAvgA=RA.L/RA.tt.total*3.6, vAvgB=RB.L/RB.tt.total*3.6;
+ const win=dt<0?"B":"A";
+ $("verdict").innerHTML=`
+  <div class="big">${sgn(dL)}<small> m</small> &nbsp;&nbsp; ${sgn(dL/RA.L*100)}<small> %</small></div>
+  <p class="note">Longueur de B par rapport à A.</p>
+  <div class="big" style="margin-top:9px;color:var(--${win})">${fmt(Math.abs(dt),3)}<small> s — ${win} devant</small></div>
+  <p class="note">Sur un tour, avec les vitesses saisies. Soit <b class="m">${fmt(Math.abs(dt)*10,2)} s</b> sur dix tours.</p>
+  <p class="note">Pour égaler A, B doit tenir <b class="m">${fmt(vNeed,2)} km/h</b> de moyenne (elle en tient ${fmt(vAvgB,2)}).</p>
+  ${robust(g)}`;
+ const r=(n,x,y)=>`<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
+ $("tbl").innerHTML=`<tr><th></th><th><i class="sw" style="background:var(--A)"></i>A</th><th><i class="sw" style="background:var(--B)"></i>B</th></tr>`
+  +r("Longueur, m",fmt(RA.L,2),fmt(RB.L,2))
+  +r("vs corde, m","+"+fmt(RA.L-g.L,2),"+"+fmt(RB.L-g.L,2))
+  +r("Temps au tour, s",fmt(RA.tt.total,3),fmt(RB.tt.total,3))
+  +r("Vitesse moyenne",fmt(vAvgA,2),fmt(vAvgB,2))
+  +r("Rayon min, m",fmt(RA.Rmin,2),fmt(RB.Rmin,2));
+}
+function drawZones(){
+ let s=`<tr><th>Zone</th><th>ΔL, m</th><th>Δt, s</th></tr>`;
+ for(let i=0;i<6;i++) s+=`<tr><td>${RA.seg[i].name}</td><td>${sgn(RB.seg[i].L-RA.seg[i].L)}</td><td>${sgn(RB.seg[i].t-RA.seg[i].t,3)}</td></tr>`;
+ s+=`<tr><td>neutre</td><td>${sgn(RB.neutral-RA.neutral)}</td><td></td></tr>`;
+ $("zones").innerHTML=s;}
+
+/* ---------- panneau droit ---------- */
+let sliderTab=null;
+function buildSliders(force){const t=st.tab,box=$("sliders");
+ if(force||sliderTab!==t||!box.children.length){sliderTab=t;
+  box.innerHTML=LBL.map((l,i)=>`<div class="hrow"><b>${l}</b>
+   <input type="range" min="0" max="${st.W}" step="0.1" value="${st.h[t][i]}" data-i="${i}"><span class="v"></span></div>`).join("");
+  box.querySelectorAll("input").forEach(el=>el.oninput=()=>{st.h[st.tab][+el.dataset.i]=+el.value;render();});}
+ box.querySelectorAll(".hrow").forEach((row,i)=>{const inp=row.querySelector("input");
+  inp.max=st.W;if(document.activeElement!==inp)inp.value=st.h[t][i];
+  row.querySelector(".v").textContent=fmt(st.h[t][i],1)+" m";});}
+function syncSpeeds(){["v0","v1","v2","v3"].forEach((id,i)=>{
+ if(document.activeElement!==$(id))$(id).value=st.v[st.tab][i];});}
+["v0","v1","v2","v3"].forEach((id,i)=>$(id).oninput=()=>{st.v[st.tab][i]=+$(id).value;render();});
+
+/* ---------- animation ---------- */
+let playing=false,clock=0,last=0;
+function total(){return Math.max(RA.tt.total,RB.tt.total);}
+function frame(t){
+ const g=GG;if(!g||!RA)return;
+ const sA=sAt(RA.tt,t,g),sB=sAt(RB.tt,t,g);
+ const pA=pos(Math.min(sA,g.L-1e-9),RA.nf(sA)[0],g),pB=pos(Math.min(sB,g.L-1e-9),RB.nf(sB)[0],g);
+ const mA=$("mkA"),mB=$("mkB");
+ if(mA){mA.setAttribute("cx",pA[0]);mA.setAttribute("cy",-pA[1]);}
+ if(mB){mB.setAttribute("cx",pB[0]);mB.setAttribute("cy",-pB[1]);}
+ const d=sA-sB,who=d>=0?"A":"B",col=d>=0?"var(--A)":"var(--B)";
+ $("lead").innerHTML=`<span style="color:var(--soft)">t</span> ${fmt(t,2)} s &nbsp;
+   <span style="color:${col}">${who} +${fmt(Math.abs(d),2)} m</span>`;
+ $("scrub").value=Math.round(1000*t/total());
+ const c=$("cursor");
+ if(c){const P=+$("chart").dataset.p,w=+$("chart").dataset.w,x=P+w*Math.max(sA,sB)/g.L;
+  c.setAttribute("x1",x);c.setAttribute("x2",x);}
+}
+function loop(ts){if(!playing)return;
+ if(!last)last=ts;clock+=(ts-last)/1000*0.35;last=ts;
+ if(clock>total()){clock=0;}
+ frame(clock);requestAnimationFrame(loop);}
+$("play").onclick=()=>{playing=!playing;last=0;
+ $("play").textContent=playing?"Pause":"Lancer";if(playing)requestAnimationFrame(loop);};
+$("scrub").oninput=()=>{clock=total()*$("scrub").value/1000;frame(clock);};
+
+/* ---------- fiche plots ---------- */
+$("mkplots").onclick=()=>{const g=geom(),cs=ctrlS(g)[0],o=[];
+ o.push(`PISTE ${fmt(st.Loff,0)} m · rayon ${fmt(g.R,2)} m · droite ${fmt(g.D,2)} m · largeur ${fmt(st.W,1)} m`);
+ o.push(`Distances le long du bord intérieur, origine = entrée du virage.`);
+ o.push(`Hauteur = perpendiculaire au bord intérieur.`,"");
+ o.push("PT   POSITION              A       B");
+ cs.forEach((sv,i)=>{const rel=sv-g.D;
+  const w=rel<0?fmt(-rel,1)+" m avant":rel>g.arc?fmt(rel-g.arc,1)+" m après":fmt(rel,1)+" m dans";
+  o.push(LBL[i].padEnd(5)+w.padEnd(22)+fmt(st.h.A[i],1).padStart(5)+"   "+fmt(st.h.B[i],1).padStart(5));});
+ o.push("",`A = ${fmt(RA.L,2)} m · B = ${fmt(RB.L,2)} m · écart ${fmt(RB.L-RA.L,2)} m (${fmt((RB.L-RA.L)/RA.L*100,2)} %)`);
+ o.push(`Chronométrer plusieurs passages de chaque, en alternant l'ordre.`);
+ $("plots").textContent=o.join("\n");$("plots").style.display="block";};
+
+/* ---------- entrées ---------- */
+["Loff","dm","W","R","D","a","b","mu","vmax","aacc","adec"].forEach(k=>$(k).oninput=()=>{st[k]=+$(k).value;render();});
+$("solve").onchange=()=>{const g=geom();st.solve=$("solve").value;
+ if(st.solve==="R"){$("lR").style.display="none";$("lD").style.display="flex";st.D=g.D;$("D").value=fmt(g.D,2);}
+ else{$("lR").style.display="flex";$("lD").style.display="none";}render();};
+$("apex").oninput=()=>{st.apex=+$("apex").value/100;$("apexR").value=$("apex").value;render();};
+$("apexR").oninput=()=>{st.apex=+$("apexR").value/100;$("apex").value=$("apexR").value;render();};
+document.querySelectorAll(".tabs:not(.mini) button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;
+ document.querySelectorAll(".tabs:not(.mini) button").forEach(x=>x.dataset.on=x===b?"1":"0");
+ buildSliders(true);syncSpeeds();});
+document.querySelectorAll("#modeTabs button").forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;
+ document.querySelectorAll("#modeTabs button").forEach(x=>x.dataset.on=x===b?"1":"0");render();});
+document.querySelectorAll("#chartTabs button").forEach(b=>b.onclick=()=>{st.chart=b.dataset.c;
+ document.querySelectorAll("#modeTabs button").forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;
+ document.querySelectorAll("#modeTabs button").forEach(x=>x.dataset.on=x===b?"1":"0");render();});
+document.querySelectorAll("#chartTabs button").forEach(x=>x.dataset.on=x===b?"1":"0");
+ drawChart(GG);frame(clock);});
+let wasPortrait=portrait();
+addEventListener("resize",()=>{if(portrait()!==wasPortrait){wasPortrait=portrait();render();}});
+render();
+</script>
