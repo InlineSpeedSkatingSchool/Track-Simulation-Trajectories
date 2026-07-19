@@ -1,126 +1,172 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#212B31">
+<meta name="theme-color" content="#0B0F13">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Trajectoires — piste de roller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,500;0,700;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
- --bg:#F4F5F1;--card:#fff;--rule:#DDE0D9;--ink:#14212A;--soft:#6B7880;
- --plan:#212B31;--band:#303C43;--pline:#7E8C93;--chalk:#EEF2ED;
- --A:#FF6B35;--B:#12C2A0;--acc:#FFC857;--ok:#2C8A52;--warn:#C97B12;
- --sh:0 1px 2px rgba(20,33,42,.06),0 4px 14px rgba(20,33,42,.05);
+ --bg:#0A0E12;--card:#141B21;--surf2:#1C252D;--rule:#28333C;
+ --ink:#E9F0F4;--soft:#8798A3;
+ --plan:#0D1317;--band:#2A353E;--pline:#8FA0AC;--chalk:#fff;--board:#05090C;
+ --A:#FF6B2C;--B:#00E5BC;--acc:#FFD23F;--ok:#35D07F;--warn:#FFB020;--bad:#FF4D5E;
+ --disp:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif;
+ --body:"Barlow",ui-sans-serif,system-ui,-apple-system,sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+ --sh:0 2px 6px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);
- font:13.5px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
- overscroll-behavior:none}
-.m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--body);overscroll-behavior:none;
+ background-image:radial-gradient(1100px 520px at 50% -8%,rgba(255,107,44,.09),transparent 62%),
+                  radial-gradient(900px 460px at 92% 104%,rgba(0,229,188,.07),transparent 60%)}
+.m{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sk{display:inline-block;transform:skewX(-9deg)}
 
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;
- padding:11px 16px;background:var(--card);border-bottom:1px solid var(--rule)}
-header .ttl{font-size:12.5px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
-header .sub{font-size:11px;color:var(--soft);letter-spacing:.02em}
+ padding:10px 16px;background:rgba(10,14,18,.85);backdrop-filter:blur(10px);
+ border-bottom:1px solid var(--rule);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+ background:linear-gradient(90deg,var(--A),var(--acc) 45%,var(--B))}
+header .ttl{font-family:var(--disp);font-size:22px;font-weight:700;font-style:italic;
+ letter-spacing:.05em;text-transform:uppercase;line-height:1}
+header .sub{font-size:11px;color:var(--soft);margin-top:1px;letter-spacing:.02em}
 
-.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;
- height:calc(100dvh - 45px)}
-.stage{display:flex;flex-direction:column;gap:10px;min-width:0}
-.panel{background:var(--card);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh);
+.app{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:13px;padding:13px;
+ height:calc(100dvh - 52px)}
+.stage{display:flex;flex-direction:column;gap:11px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--sh);
  display:flex;flex-direction:column;min-height:0;overflow:hidden}
 
-/* --- plan --- */
-.planwrap{position:relative;flex:1;min-height:0;background:var(--plan);
- border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
-.planwrap svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;left:0;right:0;top:0;padding:9px 11px;display:flex;justify-content:space-between;
- gap:10px;pointer-events:none;font-size:11px;color:var(--chalk)}
-.pill{background:rgba(0,0,0,.34);backdrop-filter:blur(6px);border-radius:99px;padding:4px 11px;
- display:flex;align-items:center;gap:7px;white-space:nowrap}
-.pill b{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600}
-.dot{width:8px;height:8px;border-radius:99px;display:inline-block}
-.gapbar{position:absolute;left:11px;right:11px;bottom:10px;height:26px;pointer-events:none}
-.gapbar .track{position:absolute;inset:9px 0;background:rgba(255,255,255,.1);border-radius:99px}
-.gapbar .mid{position:absolute;left:50%;top:4px;bottom:4px;width:1px;background:rgba(255,255,255,.35)}
-.gapbar .fill{position:absolute;top:9px;height:8px;border-radius:99px;transition:none}
-.gapbar .lbl{position:absolute;top:-2px;font-size:10.5px;color:var(--chalk);
- font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.34);border-radius:99px;padding:1px 8px}
+/* ---- piste + tableau de marque ---- */
+.planwrap{position:relative;flex:1;min-height:0;background:var(--plan);border:1px solid var(--rule);
+ border-radius:16px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+.board{flex:none;background:var(--board);display:grid;
+ grid-template-columns:1fr minmax(150px,1.5fr) 1fr;align-items:center;gap:12px;padding:10px 15px;
+ border-bottom:1px solid var(--rule)}
+.side{display:flex;align-items:center;gap:9px;min-width:0}
+.side.r{justify-content:flex-end}
+.side .tag{font-family:var(--disp);font-size:20px;font-weight:700;font-style:italic;letter-spacing:.04em;
+ padding:1px 9px;border-radius:6px;color:#0A0E12;line-height:1.25}
+.side .sp{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.side .un{font-size:10px;color:var(--soft);letter-spacing:.08em}
+.mid{text-align:center;min-width:0}
+.mid .gl{font-family:var(--disp);font-size:16px;font-weight:600;letter-spacing:.06em;
+ text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .zn{font-family:var(--disp);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--soft);margin-top:2px}
+.gbar{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:7px;
+ overflow:hidden}
+.gbar i{position:absolute;top:0;height:6px;border-radius:99px;display:block;transition:none}
+.gbar u{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.4);z-index:2}
+.canvas{position:relative;flex:1;min-height:0}
+.canvas svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
-/* --- barre de lecture --- */
-.bar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--rule);
- border-radius:12px;padding:8px 11px;box-shadow:var(--sh)}
+/* ---- commandes ---- */
+.bar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--rule);
+ border-radius:14px;padding:9px 13px;box-shadow:var(--sh)}
 .bar .grow{flex:1;min-width:40px}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 12px}
-button:hover{border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:86px;font-weight:600;
- letter-spacing:.04em}
-.play:hover{opacity:.88}
-.seg{display:inline-flex;background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:2px;gap:2px}
-.seg button{border:none;background:transparent;padding:4px 10px;border-radius:7px;font-size:11.5px;color:var(--soft)}
-.seg button[data-on="1"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07)}
-input[type=range]{accent-color:var(--ink);height:22px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--rule);
+ background:var(--surf2);color:var(--ink);padding:7px 13px;transition:.14s}
+button:hover{border-color:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.play{min-width:104px;border:none;color:#0A0E12;background:linear-gradient(135deg,var(--A),#FF9147);
+ font-family:var(--disp);font-size:17px;font-weight:700;font-style:italic;letter-spacing:.09em;
+ text-transform:uppercase;box-shadow:0 4px 16px rgba(255,107,44,.32)}
+.play:hover{filter:brightness(1.08)}
+.play[data-on="1"]{background:linear-gradient(135deg,var(--B),#4DF3D5);box-shadow:0 4px 16px rgba(0,229,188,.3)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--rule);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;padding:5px 13px;border-radius:8px;
+ font-family:var(--disp);font-size:15px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.seg button[data-on="1"]{background:var(--surf2);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+input[type=range]{accent-color:var(--A);height:24px}
 
-/* --- graphique --- */
-.chartbox{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:9px 11px 5px;
+/* ---- graphique ---- */
+.chartbox{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:11px 13px 6px;
  box-shadow:var(--sh)}
 .chartbox svg{width:100%;height:auto;display:block}
-.chartbox .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.cap{font-size:11px;color:var(--soft);margin:3px 0 4px}
+.chartbox .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.cap{font-size:11.5px;color:var(--soft);margin:4px 0 4px}
 
-/* --- panneau à onglets --- */
+/* ---- onglets ---- */
 .tabbar{display:flex;border-bottom:1px solid var(--rule);background:var(--card);flex:none}
-.tabbar button{flex:1;border:none;background:none;border-radius:0;padding:11px 2px 9px;font-size:11px;
- letter-spacing:.05em;color:var(--soft);border-bottom:2px solid transparent}
-.tabbar button[data-on="1"]{color:var(--ink);font-weight:650;border-bottom-color:var(--A)}
-.panes{overflow:auto;padding:14px;flex:1;-webkit-overflow-scrolling:touch}
-.pane{display:none}.pane[data-on="1"]{display:block;animation:fade .18s ease}
-@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.tabbar button{flex:1;border:none;background:none;border-radius:0;padding:13px 2px 11px;
+ font-family:var(--disp);font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+ color:var(--soft);border-bottom:2px solid transparent}
+.tabbar button[data-on="1"]{color:var(--ink);border-bottom-color:var(--A);
+ text-shadow:0 0 22px rgba(255,107,44,.55)}
+.panes{overflow:auto;padding:15px;flex:1;-webkit-overflow-scrolling:touch}
+.pane{display:none}.pane[data-on="1"]{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-h3{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);
- margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+h3{font-family:var(--disp);font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--soft);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
 h3:first-child{margin-top:0}
 h3::after{content:"";flex:1;height:1px;background:var(--rule)}
-label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
-label.f > span{color:var(--soft);font-size:12.5px}
-input[type=number],select{width:92px;padding:5px 8px;border:1px solid var(--rule);border-radius:8px;
- background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;text-align:right}
-select{text-align:left;width:126px}
-.hrow{display:grid;grid-template-columns:32px 1fr 56px;gap:9px;align-items:center;margin:6px 0}
-.hrow b{font-size:10.5px;letter-spacing:.06em;color:var(--soft)}
-.hrow .v{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;text-align:right}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+label.f > span{color:var(--soft);font-size:13px}
+input[type=number],select{width:94px;padding:6px 9px;border:1px solid var(--rule);border-radius:9px;
+ background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;text-align:right}
+select{text-align:left;width:130px}
+.hrow{display:grid;grid-template-columns:34px 1fr 58px;gap:10px;align-items:center;margin:7px 0}
+.hrow b{font-family:var(--disp);font-size:14px;letter-spacing:.08em;color:var(--soft)}
+.hrow .v{font-family:var(--mono);font-size:13px;text-align:right}
 .hrow input[type=range]{width:100%}
 
-.card{border:1px solid var(--rule);border-radius:11px;padding:12px;margin:10px 0;background:var(--bg)}
-.hero{border-radius:12px;padding:14px;color:#fff;background:var(--ink)}
-.hero .t{font-family:ui-monospace,Menlo,monospace;font-size:34px;line-height:1;letter-spacing:-.02em}
-.hero .u{font-size:11px;opacity:.72;letter-spacing:.06em;margin-top:6px}
-.big{font-family:ui-monospace,Menlo,monospace;font-size:23px;letter-spacing:-.01em;line-height:1.15}
-.big small{font-size:11px;color:var(--soft);letter-spacing:.05em}
-table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:12px}
-th,td{padding:5px 0;text-align:right;border-bottom:1px solid var(--rule)}
-th:first-child,td:first-child{text-align:left;font-family:ui-sans-serif,system-ui,sans-serif}
-th{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:600}
-.chk{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding:3px 0}
-.ok{color:var(--ok)}.bad{color:var(--A);font-weight:700}
-.note{color:var(--soft);font-size:11.5px;margin:7px 0 0}
-.act{width:100%;padding:9px;font-size:11.5px;letter-spacing:.06em;font-weight:600}
-pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:11px;font-size:11.5px;
- overflow:auto;font-family:ui-monospace,Menlo,monospace;margin:9px 0 0;white-space:pre-wrap}
-.sw{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.card{border:1px solid var(--rule);border-radius:13px;padding:13px;margin:11px 0;background:var(--surf2)}
+.hero{border-radius:15px;padding:16px 17px;position:relative;overflow:hidden;
+ background:linear-gradient(140deg,#111A21,#0C1418);border:1px solid var(--rule)}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.hero .lbl{font-family:var(--disp);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.hero .t{font-family:var(--mono);font-weight:700;font-size:52px;line-height:.92;letter-spacing:-.055em;margin:5px 0 2px}
+.hero .t small{font-size:19px;letter-spacing:0;opacity:.55}
+.hero .u{font-size:12.5px;color:var(--soft);margin-top:5px}
+.vs{display:flex;gap:9px;margin-top:12px;font-family:var(--mono);font-size:13px}
+.vs div{flex:1;background:rgba(255,255,255,.045);border-radius:9px;padding:7px 10px}
+.vs em{font-family:var(--disp);font-style:italic;font-weight:700;font-size:15px;letter-spacing:.05em}
+.big{font-family:var(--mono);font-weight:700;font-size:27px;letter-spacing:-.04em;line-height:1.1}
+.big small{font-size:12px;color:var(--soft);letter-spacing:.04em}
+
+/* ---- barres de gain par zone ---- */
+.sec{display:grid;grid-template-columns:74px 1fr 60px;gap:9px;align-items:center;margin:7px 0}
+.sec .nm{font-family:var(--disp);font-size:14px;letter-spacing:.05em;color:var(--soft);text-transform:uppercase}
+.sec .bx{position:relative;height:15px;background:rgba(255,255,255,.05);border-radius:5px;overflow:hidden}
+.sec .bx u{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.22);z-index:2}
+.sec .bx i{position:absolute;top:2px;bottom:2px;border-radius:3px;
+ animation:grow .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sec .dl{font-family:var(--mono);font-size:12px;text-align:right;font-weight:500}
+
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+th,td{padding:6px 0;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;font-family:var(--body)}
+th{font-family:var(--disp);font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.chk{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;padding:4px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:700}
+.note{color:var(--soft);font-size:12px;margin:8px 0 0}
+.act{width:100%;padding:11px;font-family:var(--disp);font-size:15px;letter-spacing:.09em;
+ text-transform:uppercase;font-weight:600}
+pre{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px;font-size:12px;
+ overflow:auto;font-family:var(--mono);margin:10px 0 0;white-space:pre-wrap}
+.sw{width:11px;height:11px;border-radius:4px;display:inline-block;margin-right:7px;vertical-align:-1px}
 
 @media(max-width:920px){
- .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:9px;padding:9px;
-  height:calc(100dvh - 45px)}
+ .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;padding:10px;height:calc(100dvh - 52px)}
  .stage{flex:none}
- .planwrap{height:34dvh;min-height:190px}
+ .planwrap{height:37dvh;min-height:210px}
+ .board{grid-template-columns:1fr minmax(118px,1.25fr) 1fr;padding:9px 11px;gap:8px}
+ .side .sp{font-size:21px}.side .tag{font-size:17px;padding:1px 7px}
+ .mid .gl{font-size:14px}
  .chartbox{display:none}
- .panel{min-height:0}
- input[type=number],select{font-size:16px;width:104px}
- select{width:140px}
- .tabbar button{font-size:10.5px;padding:12px 1px 10px}
- .panes{padding-bottom:26px}
+ input[type=number],select{font-size:16px;width:106px}select{width:142px}
+ .tabbar button{font-size:13.5px;padding:13px 1px 11px;letter-spacing:.05em}
+ .panes{padding-bottom:28px}
  header .sub{display:none}
+ .hero .t{font-size:46px}
 }
 </style>
 
@@ -138,22 +184,23 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:
 <div class="app">
  <div class="stage">
   <div class="planwrap">
-    <svg id="plan"></svg>
-    <div class="hud">
-      <span class="pill"><i class="dot" style="background:var(--A)"></i>A <b id="vA">—</b> km/h</span>
-      <span class="pill" id="clk">0,00 s</span>
-      <span class="pill"><i class="dot" style="background:var(--B)"></i>B <b id="vB">—</b> km/h</span>
+    <div class="board">
+      <div class="side"><span class="tag" style="background:var(--A)">A</span>
+        <span class="sp sk" id="vA">—</span><span class="un">KM/H</span></div>
+      <div class="mid">
+        <div class="gl" id="gapLbl">prêt</div>
+        <div class="gbar"><u></u><i id="gapFill"></i></div>
+        <div class="zn"><span id="zn">—</span> · <span id="clk">0,00 s</span></div>
+      </div>
+      <div class="side r"><span class="un">KM/H</span>
+        <span class="sp sk" id="vB">—</span><span class="tag" style="background:var(--B)">B</span></div>
     </div>
-    <div class="gapbar">
-      <div class="track"></div><div class="mid"></div>
-      <div class="fill" id="gapFill"></div>
-      <div class="lbl" id="gapLbl" style="left:50%;transform:translateX(-50%)">—</div>
-    </div>
+    <div class="canvas"><svg id="plan"></svg></div>
   </div>
   <div class="bar">
     <button class="play" id="play">Lancer</button>
     <input type="range" id="scrub" class="grow" min="0" max="1000" value="0">
-    <span class="m" id="rate" style="color:var(--soft);font-size:11.5px">×0,35</span>
+    <span class="m" id="rate" style="color:var(--soft);font-size:12px">×0,35</span>
   </div>
   <div class="chartbox">
     <div class="hd">
@@ -162,7 +209,7 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:
         <button data-c="spd" data-on="0">Vitesse</button>
         <button data-c="rad" data-on="0">Rayon</button>
       </div>
-      <span class="m" style="font-size:11px;color:var(--soft)" id="chartUnit"></span>
+      <span class="m" style="font-size:11.5px;color:var(--soft)" id="chartUnit"></span>
     </div>
     <svg id="chart" viewBox="0 0 640 132"></svg>
     <p class="cap" id="chartNote"></p>
@@ -181,17 +228,17 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:
 
    <div class="pane" data-p="res" data-on="1">
      <div id="hero"></div>
+     <h3>Gain par zone</h3>
+     <div id="zones"></div>
+     <p class="note">Barre vers la gauche : A gagne du temps sur cette zone. Vers la droite : B gagne.</p>
      <h3>Chiffres</h3>
      <table id="tbl"></table>
-     <h3>Par zone, un virage</h3>
-     <table id="zones"></table>
-     <p class="note">Δ positif = B fait plus / met plus de temps que A.</p>
    </div>
 
    <div class="pane" data-p="traj">
      <div class="seg" style="width:100%" id="trajSeg">
-       <button data-t="A" data-on="1" style="flex:1"><i class="sw" style="background:var(--A)"></i>Trajectoire A</button>
-       <button data-t="B" data-on="0" style="flex:1"><i class="sw" style="background:var(--B)"></i>Trajectoire B</button>
+       <button data-t="A" data-on="1" style="flex:1"><i class="sw" style="background:var(--A)"></i>Traj. A</button>
+       <button data-t="B" data-on="0" style="flex:1"><i class="sw" style="background:var(--B)"></i>Traj. B</button>
      </div>
      <h3>Hauteurs, m depuis la corde</h3>
      <div id="sliders"></div>
@@ -206,8 +253,8 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:
 
    <div class="pane" data-p="spd">
      <div class="seg" style="width:100%" id="modeSeg">
-       <button data-m="sim" data-on="1" style="flex:1">Simulée par la piste</button>
-       <button data-m="man" data-on="0" style="flex:1">Saisie à la main</button>
+       <button data-m="sim" data-on="1" style="flex:1">Simulée</button>
+       <button data-m="man" data-on="0" style="flex:1">Saisie</button>
      </div>
      <div id="simBox">
        <h3>Le patineur</h3>
@@ -250,20 +297,18 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:
 
    <div class="pane" data-p="field">
      <h3>Fiche de pose des plots</h3>
-     <p class="note">Les sept repères à matérialiser au sol pour faire exécuter ces trajectoires,
-     puis chronométrer.</p>
+     <p class="note">Les sept repères à matérialiser au sol pour faire exécuter ces trajectoires, puis chronométrer.</p>
      <button class="act" id="mkplots">Générer la fiche</button>
      <pre id="plots" style="display:none"></pre>
      <h3>Enregistrer</h3>
      <button class="act" id="save">Sauvegarder ce scénario</button>
-     <button class="act" id="load" style="margin-top:8px">Recharger le dernier</button>
+     <button class="act" id="load" style="margin-top:9px">Recharger le dernier</button>
      <p class="note" id="saveOut"></p>
    </div>
 
   </div>
  </div>
 </div>
-
 <script>
 "use strict";
 const LBL=["P","E","T1","A","T2","S","R"],G=9.81;
@@ -390,13 +435,26 @@ function render(){
  if(!playing)frame(clock);
 }
 
-function viewBox(g){
- if(st.view==="lap"){const M=g.R+st.W+3.5,X=g.D/2+M;return{x:-X,y:-M,w:2*X,h:2*M};}
- const cs=ctrlS(g)[0];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
- for(let s=cs[0];s<=cs[6];s+=0.6)for(const n of[0,st.W]){
+function bboxRange(s0,s1,g,m){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ const step=Math.max(.4,(s1-s0)/400);
+ for(let s=s0;s<=s1;s+=step)for(const n of[0,st.W]){
   const p=pos(wrap(s,g.L),n,g);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);
   y0=Math.min(y0,-p[1]);y1=Math.max(y1,-p[1]);}
- const m=3.2;return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m};}
+ return{x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m};}
+function viewBox(g){
+ const el=document.querySelector(".canvas");
+ const ar=el&&el.clientHeight>4?el.clientWidth/el.clientHeight:1.9;
+ if(st.view==="lap"){
+  const M=g.R+st.W+3.5,X=g.D/2+M;let b={x:-X,y:-M,w:2*X,h:2*M};
+  if(b.w/b.h<ar){const w=b.h*ar;b={x:-w/2,y:b.y,w,h:b.h};}
+  else{const h=b.w/ar;b={x:b.x,y:-h/2,w:b.w,h};}
+  return b;}
+ const cs=ctrlS(g)[0];
+ // on élargit le secteur le long des lignes droites jusqu'à remplir le cadre
+ let ext=0,b=bboxRange(cs[0],cs[6],g,3.2);
+ while(b.w/b.h<ar&&ext<g.D-st.a-st.b){ext+=2;b=bboxRange(cs[0]-ext,cs[6]+ext,g,3.2);}
+ if(b.w/b.h>ar){const h=b.w/ar;b={x:b.x,y:b.y+(b.h-h)/2,w:b.w,h};}
+ return b;}
 
 function polyN(g,nf,step){let d="";for(let s=0;s<=g.L+1e-9;s+=step){
  const p=pos(Math.min(s,g.L-1e-9),nf(s)[0],g);
@@ -412,20 +470,21 @@ function drawPlan(g){
   <feGaussianBlur stdDeviation="${u*0.6}" result="b"/><feMerge>
   <feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
  s+=`<path d="${polyC(g,st.W,.5)}" fill="var(--band)"/><path d="${polyC(g,0,.5)}" fill="var(--plan)"/>`;
+ s+=`<path d="${polyC(g,st.W,.5)}" fill="none" stroke="#fff" stroke-width="${lw*1.6}" opacity=".14"/>`;
  s+=`<path d="${polyC(g,0,.5)}" fill="none" stroke="var(--pline)" stroke-width="${lw}"/>`;
  s+=`<path d="${polyC(g,st.W,.5)}" fill="none" stroke="var(--pline)" stroke-width="${lw}"/>`;
  s+=`<path d="${polyC(g,st.dm,.5)}" fill="none" stroke="var(--pline)" stroke-width="${lw*0.6}" stroke-dasharray="${u*1.2} ${u}"/>`;
  for(let d=0;d<g.L;d+=5){const p0=pos(d,0,g),p1=pos(d,d%10?0.35:0.7,g);
-  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--pline)" stroke-width="${lw*0.5}" opacity=".55"/>`;}
+  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--pline)" stroke-width="${lw*0.55}" opacity=".8"/>`;}
  for(const arr of ctrlS(g))arr.forEach((sv,i)=>{
   const ss=wrap(sv,g.L),p0=pos(ss,0,g),p1=pos(ss,st.W,g),nn=nrm(ss,g);
-  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--chalk)" stroke-width="${u*0.4}" opacity=".5" stroke-linecap="round"/>`;
+  s+=`<line x1="${p0[0]}" y1="${-p0[1]}" x2="${p1[0]}" y2="${-p1[1]}" stroke="var(--chalk)" stroke-width="${u*0.42}" opacity=".8" stroke-linecap="round"/>`;
   for(let m=1;m<st.W;m++){const q=pos(ss,m,g);
-   s+=`<line x1="${q[0]-nn[1]*u*0.3}" y1="${-(q[1]+nn[0]*u*0.3)}" x2="${q[0]+nn[1]*u*0.3}" y2="${-(q[1]-nn[0]*u*0.3)}" stroke="var(--chalk)" stroke-width="${lw*0.7}" opacity=".55"/>`;}
+   s+=`<line x1="${q[0]-nn[1]*u*0.3}" y1="${-(q[1]+nn[0]*u*0.3)}" x2="${q[0]+nn[1]*u*0.3}" y2="${-(q[1]-nn[0]*u*0.3)}" stroke="var(--chalk)" stroke-width="${lw*0.9}" opacity=".75"/>`;}
   const lp=pos(ss,st.W+u*1.4,g);
-  s+=`<text x="${lp[0]}" y="${-lp[1]}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="var(--chalk)" opacity=".8" font-family="ui-monospace,monospace">${LBL[i]}</text>`;});
- s+=`<path d="${polyN(g,RB.nf,.35)}" fill="none" stroke="var(--B)" stroke-width="${u*0.5}" filter="url(#gl)" stroke-linecap="round"/>`;
- s+=`<path d="${polyN(g,RA.nf,.35)}" fill="none" stroke="var(--A)" stroke-width="${u*0.5}" filter="url(#gl)" stroke-linecap="round"/>`;
+  s+=`<text x="${lp[0]}" y="${-lp[1]}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="var(--chalk)" opacity=".9" font-weight="600" font-family="Barlow Condensed,sans-serif" letter-spacing="0.1">${LBL[i]}</text>`;});
+ s+=`<path d="${polyN(g,RB.nf,.35)}" fill="none" stroke="var(--B)" stroke-width="${u*0.6}" filter="url(#gl)" stroke-linecap="round"/>`;
+ s+=`<path d="${polyN(g,RA.nf,.35)}" fill="none" stroke="var(--A)" stroke-width="${u*0.6}" filter="url(#gl)" stroke-linecap="round"/>`;
  for(const[tr,col,arr]of[["B","var(--B)",st.h.B],["A","var(--A)",st.h.A]])
   ctrlS(g).forEach(cs=>cs.forEach((sv,i)=>{const ss=wrap(sv,g.L),p=pos(ss,arr[i],g);
    s+=`<circle class="hdl" data-tr="${tr}" data-i="${i}" data-s="${ss}" cx="${p[0]}" cy="${-p[1]}" r="${hit}" fill="transparent" style="cursor:grab"/>`
@@ -470,11 +529,11 @@ function drawChart(g){
  const pa=d=>d.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
  let s=`<rect width="${W}" height="${H}" fill="none"/>`;
  for(const v of[lo,(lo+hi)/2,hi])s+=`<line x1="${P}" y1="${Y(v)}" x2="${W-Rp}" y2="${Y(v)}" stroke="var(--rule)"/>
-  <text x="2" y="${Y(v)+3.5}" font-size="9.5" fill="var(--soft)" font-family="ui-monospace,monospace">${fmt(v,zero?2:1)}</text>`;
+  <text x="2" y="${Y(v)+3.5}" font-size="10" fill="var(--soft)" font-family="JetBrains Mono,monospace">${fmt(v,zero?2:1)}</text>`;
  if(zero)s+=`<line x1="${P}" y1="${Y(0)}" x2="${W-Rp}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.1"/>`;
  for(const m of marks){const x=X(N*m.s/g.L);
   s+=`<line x1="${x}" y1="8" x2="${x}" y2="${H-20}" stroke="var(--rule)"/>
-     <text x="${x}" y="${H-6}" font-size="8.5" text-anchor="middle" fill="var(--soft)" font-family="ui-monospace,monospace">${m.l}</text>`;}
+     <text x="${x}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--soft)" font-family="Barlow Condensed,sans-serif" font-weight="600">${m.l}</text>`;}
  if(B)s+=`<path d="${pa(B)}" fill="none" stroke="var(--B)" stroke-width="1.8" stroke-linejoin="round"/>`;
  s+=`<path d="${pa(A)}" fill="none" stroke="${st.chart==="gap"?"var(--ink)":"var(--A)"}" stroke-width="1.9" stroke-linejoin="round"/>`;
  s+=`<line id="cursor" x1="${P}" y1="8" x2="${P}" y2="${H-20}" stroke="var(--acc)" stroke-width="1.5"/>`;
@@ -485,30 +544,41 @@ function drawChart(g){
 function drawResults(g){
  const dL=RB.L-RA.L,dt=RB.tt.total-RA.tt.total,win=dt<0?"B":"A",lose=dt<0?"A":"B";
  const vNeed=RB.L/RA.tt.total*3.6;
- $("hero").innerHTML=`<div class="hero" style="background:linear-gradient(135deg,var(--ink),#22323C)">
-   <div style="font-size:10.5px;letter-spacing:.14em;opacity:.7;text-transform:uppercase">Écart au tour</div>
-   <div class="t" style="color:var(--${win})">${fmt(Math.abs(dt),3)} s</div>
-   <div class="u">Trajectoire <b>${win}</b> devant ${lose} · ${fmt(Math.abs(dt)*10,2)} s sur dix tours</div>
-  </div>
-  <div style="display:flex;gap:10px;margin-top:10px">
+ const tA=RA.tt.total,tB=RB.tt.total;
+ $("hero").innerHTML=`<div class="hero"><div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--${win})"></div>
+   <div class="lbl">Écart au tour</div>
+   <div class="t" style="color:var(--${win})">${fmt(Math.abs(dt),3)}<small> s</small></div>
+   <div class="u">Trajectoire <b style="color:var(--${win})">${win}</b> devant ${lose}
+     · ${fmt(Math.abs(dt)*10,2)} s sur dix tours</div>
+   <div class="vs">
+     <div><em style="color:var(--A)">A</em> ${fmt(tA,3)} s<br>
+       <span style="color:var(--soft)">${fmt(RA.L,2)} m · ${fmt(RA.L/tA*3.6,1)} km/h</span></div>
+     <div><em style="color:var(--B)">B</em> ${fmt(tB,3)} s<br>
+       <span style="color:var(--soft)">${fmt(RB.L,2)} m · ${fmt(RB.L/tB*3.6,1)} km/h</span></div>
+   </div></div>
+  <div style="display:flex;gap:11px;margin-top:11px">
    <div class="card" style="flex:1;margin:0"><div class="big">${sgn(dL)}<small> m</small></div>
-     <div class="note" style="margin:2px 0 0">longueur de B vs A</div></div>
+     <div class="note" style="margin:3px 0 0">longueur B vs A</div></div>
    <div class="card" style="flex:1;margin:0"><div class="big">${sgn(dL/RA.L*100)}<small> %</small></div>
-     <div class="note" style="margin:2px 0 0">soit en relatif</div></div>
+     <div class="note" style="margin:3px 0 0">soit en relatif</div></div>
   </div>
-  <p class="note">Pour égaler A, B doit tenir <b class="m">${fmt(vNeed,2)} km/h</b> de moyenne.</p>
+  <p class="note">Pour égaler A, B doit tenir <b class="m" style="color:var(--ink)">${fmt(vNeed,2)} km/h</b> de moyenne.</p>
   ${robust(g)}`;
  const r=(n,x,y)=>`<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`;
  $("tbl").innerHTML=`<tr><th></th><th><i class="sw" style="background:var(--A)"></i>A</th><th><i class="sw" style="background:var(--B)"></i>B</th></tr>`
   +r("Longueur, m",fmt(RA.L,2),fmt(RB.L,2))
   +r("vs corde, m","+"+fmt(RA.L-g.L,2),"+"+fmt(RB.L-g.L,2))
-  +r("Temps au tour, s",fmt(RA.tt.total,3),fmt(RB.tt.total,3))
-  +r("Vitesse moyenne",fmt(RA.L/RA.tt.total*3.6,2),fmt(RB.L/RB.tt.total*3.6,2))
+  +r("Temps au tour, s",fmt(tA,3),fmt(tB,3))
+  +r("Vitesse moyenne",fmt(RA.L/tA*3.6,2),fmt(RB.L/tB*3.6,2))
   +r("Vitesse mini",fmt(RA.vf.vmin*3.6,1),fmt(RB.vf.vmin*3.6,1))
   +r("Rayon mini, m",fmt(RA.Rmin,2),fmt(RB.Rmin,2));
- let z=`<tr><th>Zone</th><th>ΔL, m</th><th>Δt, s</th></tr>`;
- for(let i=0;i<6;i++)z+=`<tr><td>${RA.seg[i].name}</td><td>${sgn(RB.seg[i].L-RA.seg[i].L)}</td><td>${sgn(RB.seg[i].t-RA.seg[i].t,3)}</td></tr>`;
- $("zones").innerHTML=z;}
+ const dz=RA.seg.map((z,i)=>RB.seg[i].t-z.t);
+ const mx=Math.max(...dz.map(Math.abs),1e-4);
+ $("zones").innerHTML=RA.seg.map((z,i)=>{
+  const d=dz[i],w=Math.abs(d)/mx*48,c=d<0?"var(--B)":"var(--A)";
+  return `<div class="sec"><span class="nm">${z.name}</span>
+   <div class="bx"><u></u><i style="${d<0?"right:50%;transform-origin:right":"left:50%;transform-origin:left"};width:${w}%;background:${c}"></i></div>
+   <span class="dl" style="color:${c}">${sgn(d,3)}</span></div>`;}).join("");}
 
 function robust(g){
  if(st.mode!=="sim")return"";
@@ -559,6 +629,12 @@ function buildSliders(force){const t=st.tab,box=$("sliders");
   row.querySelector(".v").textContent=fmt(st.h[t][i],1)+" m";});}
 
 /* ================= animation ================= */
+const ZN=["préparation","entrée","prise d'angle","apex","maintien","sortie"];
+function zoneName(s,g){
+ for(const cs of ctrlS(g)) for(let i=0;i<6;i++){
+  for(const q of[s,s+g.L]) if(q>=cs[i]&&q<=cs[i+1]) return ZN[i];}
+ return "ligne droite";}
+
 let playing=false,clock=0,last=0,trA=[],trB=[];
 const total=()=>Math.max(RA.tt.total,RB.tt.total);
 function frame(t){
@@ -574,12 +650,13 @@ function frame(t){
  $("trA").setAttribute("d",mk(trA));$("trB").setAttribute("d",mk(trB));
  $("vA").textContent=fmt(RA.vf(sA)*3.6,1);$("vB").textContent=fmt(RB.vf(sB)*3.6,1);
  $("clk").textContent=fmt(t,2)+" s";
- const d=sA-sB,lead=Math.max(-1,Math.min(1,d/6));
+ $("zn").textContent=zoneName(Math.max(sA,sB),g);
+ const d=sA-sB,lead=Math.max(-1,Math.min(1,d/5));
  const f=$("gapFill");
  f.style.left=(d>=0?50:50+lead*50)+"%";f.style.width=Math.abs(lead)*50+"%";
  f.style.background=d>=0?"var(--A)":"var(--B)";
- const lb=$("gapLbl");lb.textContent=(Math.abs(d)<0.02?"à hauteur":`${d>=0?"A":"B"} +${fmt(Math.abs(d),2)} m`);
- lb.style.left=(50+lead*25)+"%";
+ $("gapLbl").innerHTML=Math.abs(d)<0.03?`<span style="color:var(--soft)">à hauteur</span>`
+  :`<span style="color:var(--${d>=0?"A":"B"})">${d>=0?"A":"B"} devant</span> <span class="m">+${fmt(Math.abs(d),2)} m</span>`;
  $("scrub").value=Math.round(1000*t/total());
  const c=$("cursor");
  if(c){const P=+$("chart").dataset.p,w=+$("chart").dataset.w,x=P+w*Math.max(sA,sB)/g.L;
@@ -589,7 +666,9 @@ function loop(ts){if(!playing)return;
  if(clock>total()){clock=0;trA=[];trB=[];}
  frame(clock);requestAnimationFrame(loop);}
 $("play").onclick=()=>{playing=!playing;last=0;
- $("play").textContent=playing?"Pause":"Lancer";if(playing)requestAnimationFrame(loop);};
+ $("play").textContent=playing?"Pause":"Lancer";
+ $("play").dataset.on=playing?"1":"0";
+ if(playing)requestAnimationFrame(loop);};
 $("scrub").oninput=()=>{clock=total()*$("scrub").value/1000;trA=[];trB=[];frame(clock);};
 
 /* ================= fiche + sauvegarde ================= */
@@ -637,7 +716,8 @@ document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("#tabbar button").forEach(x=>x.dataset.on=x===b?"1":"0");
  document.querySelectorAll(".pane").forEach(p=>p.dataset.on=p.dataset.p===st.pane?"1":"0");});
 
-let wasNarrow=innerWidth<920;
-addEventListener("resize",()=>{const n=innerWidth<920;if(n!==wasNarrow){wasNarrow=n;render();}});
+let rz=null;
+addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{trA=[];trB=[];render();},160);});
+addEventListener("orientationchange",()=>setTimeout(()=>{trA=[];trB=[];render();},280));
 syncInputs();render();
 </script>
